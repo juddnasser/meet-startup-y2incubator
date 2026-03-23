@@ -32,7 +32,52 @@
  * code is required here.
  */
 
-import { createAsyncStorage } from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// Guard for environments where createAsyncStorage is not exposed (RN web, legacy API).
+function isAsyncStorageLike(obj) {
+  return obj
+    && typeof obj.getItem === 'function'
+    && typeof obj.setItem === 'function'
+    && typeof obj.removeItem === 'function'
+    && typeof obj.clear === 'function';
+}
+
+function createInMemoryStorage() {
+  const store = new Map();
+  return {
+    async getItem(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    async setItem(key, value) {
+      store.set(key, value);
+    },
+    async removeItem(key) {
+      store.delete(key);
+    },
+    async clear() {
+      store.clear();
+    },
+  };
+}
+
+const createAsyncStorage = (name) => {
+  if (AsyncStorage && typeof AsyncStorage.createAsyncStorage === 'function') {
+    return AsyncStorage.createAsyncStorage(name);
+  }
+
+  if (isAsyncStorageLike(AsyncStorage)) {
+    console.warn(
+      `[chat/instances] createAsyncStorage missing, using AsyncStorage instance for ${name}`
+    );
+    return AsyncStorage;
+  }
+
+  console.warn(
+    `[chat/instances] createAsyncStorage missing, using in-memory storage for ${name}`
+  );
+  return createInMemoryStorage();
+};
 
 // Singleton cache — populated on first access, reused on every subsequent call.
 let _primary = null;
