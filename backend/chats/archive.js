@@ -18,12 +18,12 @@
  * A batch is sealed once it reaches ARCHIVE_BATCH_SIZE — a new one opens after.
  */
 
-import { getArchiveStorage }   from './instances.js';
-import { ARCHIVE_BATCH_SIZE }  from './types.js';
+import { getArchiveStorage } from './instances.js';
+import { ARCHIVE_BATCH_SIZE } from './types.js';
 
 // ─── Key helpers ──────────────────────────────────────────────────────────────
 
-const metaKey  = (peerId) => `archive:${peerId}:meta`;
+const metaKey = (peerId) => `archive:${peerId}:meta`;
 const batchKey = (peerId, index) => `archive:${peerId}:batch:${index}`;
 
 // ─── Internal helpers ─────────────────────────────────────────────────────────
@@ -130,13 +130,13 @@ export async function editArchivedMessage(peerId, messageId, newContent) {
 
   for (let i = meta.totalBatches - 1; i >= 0; i--) {
     const batch = await readBatch(peerId, i);
-    const idx   = batch.findIndex((m) => m.id === messageId);
+    const idx = batch.findIndex((m) => m.id === messageId);
 
     if (idx !== -1) {
       batch[idx] = {
         ...batch[idx],
-        content:  newContent,
-        edited:   true,
+        content: newContent,
+        edited: true,
         editedAt: Date.now(),
       };
       await writeBatch(peerId, i, batch);
@@ -158,7 +158,7 @@ export async function deleteArchivedMessage(peerId, messageId) {
   const meta = await readMeta(peerId);
 
   for (let i = meta.totalBatches - 1; i >= 0; i--) {
-    const batch    = await readBatch(peerId, i);
+    const batch = await readBatch(peerId, i);
     const filtered = batch.filter((m) => m.id !== messageId);
 
     if (filtered.length !== batch.length) {

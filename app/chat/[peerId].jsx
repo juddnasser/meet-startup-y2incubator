@@ -9,16 +9,50 @@ import {
   StyleSheet,
   ImageBackground,
 } from 'react-native';
-import Header from '../../header';
-import { useChat } from './useChat';
+import Header from '../header';
+import { useChat } from '../../backend/chats/useChat';
+
+// ── Auto-reply pool (temp chatter) ───────────────────────────────────────────
+const AUTO_REPLIES = [
+  'Thanks for reaching out. How can I help you today?',
+  'I understand. Tell me a bit more about your situation.',
+  'That sounds like a real challenge. Have you spoken to anyone else about this?',
+  'I appreciate you sharing that with me. You are not alone in this.',
+  'What kind of support are you looking for right now?',
+  'That is a great first step — just starting the conversation matters.',
+  'I am here to listen. Take your time.',
+  'It sounds like you have been carrying a lot. How long has this been on your mind?',
+];
+
+let _replyIndex = 0;
+function nextReply() {
+  const reply = AUTO_REPLIES[_replyIndex % AUTO_REPLIES.length];
+  _replyIndex += 1;
+  return reply;
+}
+
+// ── Transport ─────────────────────────────────────────────────────────────────
+// Keeps one inbound handler per peerId. When send() is called the temp chatter
+// replies automatically after a short delay using the Appwrite row shape that
+// useChat / loadInboundMessage expects.
+const _handlers = {};
 
 const transport = {
   async send(peerId, message) {
-    console.log('send message', peerId, message);
-    return true;
+    setTimeout(() => {
+      const handler = _handlers[peerId];
+      if (!handler) return;
+      handler({
+        sender_id: peerId,
+        sent_id: String(Date.now()),
+        content: nextReply(),
+        $createdAt: new Date().toISOString(),
+      });
+    }, 1200);
   },
   onMessage(peerId, handler) {
-    return () => {};
+    _handlers[peerId] = handler;
+    return () => { delete _handlers[peerId]; };
   },
 };
 
@@ -180,8 +214,8 @@ export default function ChatPage() {
                           msg.direction === 'sent'
                             ? '#3D8FB3'
                             : isDark
-                            ? '#231F20'
-                            : '#F4FAFF',
+                              ? '#231F20'
+                              : '#F4FAFF',
                         borderColor:
                           msg.direction === 'sent' ? '#FC9E4F' : '#3D8FB3',
                       },
@@ -194,8 +228,8 @@ export default function ChatPage() {
                         color: msg.direction === 'sent'
                           ? '#F4FAFF'
                           : isDark
-                          ? '#F4FAFF'
-                          : '#202C59',
+                            ? '#F4FAFF'
+                            : '#202C59',
                       }}
                     >
                       {msg.content}
@@ -209,8 +243,8 @@ export default function ChatPage() {
                           color: msg.direction === 'sent'
                             ? '#F4FAFF'
                             : isDark
-                            ? '#DEFFFE'
-                            : '#202C59',
+                              ? '#DEFFFE'
+                              : '#202C59',
                         }}
                       >
                         edited

@@ -12,7 +12,8 @@ import {
   View,
 } from 'react-native';
 import Header from './header';
-import { enterSession } from './backend/user';
+import { enterSession } from '../backend/user';
+import { setBypass, DEMO_USER } from '../backend/session';
 
 export default function LoginPage() {
   const mode = 0;
@@ -32,6 +33,22 @@ export default function LoginPage() {
         email: key === 'email' ? value : prev.email,
         password: key === 'password' ? value : prev.password,
       };
+    });
+  }
+
+  function handleAdminBypass() {
+    setBypass();
+    router.replace({
+      pathname: '/home',
+      params: {
+        id: DEMO_USER.id,
+        email: DEMO_USER.email,
+        name: DEMO_USER.name,
+        age: DEMO_USER.age,
+        description: DEMO_USER.description,
+        role: DEMO_USER.role,
+        pfp: DEMO_USER.pfp,
+      },
     });
   }
 
@@ -148,6 +165,15 @@ export default function LoginPage() {
                 Don&apos;t have an account? Sign up
               </Text>
             </Pressable>
+
+            <Pressable
+              onPress={handleAdminBypass}
+              style={function ({ pressed }) {
+                return [styles.bypassButton, pressed ? styles.primaryButtonPressed : null];
+              }}
+            >
+              <Text style={styles.bypassButtonText}>Admin / Demo bypass</Text>
+            </Pressable>
           </View>
         </ScrollView>
       </ImageBackground>
@@ -244,6 +270,20 @@ const dark = StyleSheet.create({
     fontSize: 15,
     color: '#DEFFFE',
   },
+  bypassButton: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginTop: 12,
+    borderColor: '#FC9E4F',
+    backgroundColor: 'transparent',
+  },
+  bypassButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FC9E4F',
+  },
 });
 
 const light = StyleSheet.create({
@@ -334,5 +374,19 @@ const light = StyleSheet.create({
     marginTop: 16,
     fontSize: 15,
     color: '#202C59',
+  },
+  bypassButton: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginTop: 12,
+    borderColor: '#FC9E4F',
+    backgroundColor: 'transparent',
+  },
+  bypassButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FC9E4F',
   },
 });

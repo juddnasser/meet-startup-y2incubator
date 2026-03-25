@@ -87,7 +87,7 @@ export default function HomePage() {
               styles.actionCard,
               pressed && styles.buttonPressed,
             ]}
-            onPress={() => router.push('/signup')}
+            onPress={() => router.push('/feed')}
           >
             <Text style={styles.actionTitle}>Support Preferences</Text>
             <Text style={styles.actionText}>

@@ -27,11 +27,11 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { generateId }             from './platform.js';
+import { generateId } from './platform.js';
 import {
   patchMessage,
   readMessages,
-  editMessage   as storageEdit,
+  editMessage as storageEdit,
   deleteMessage as storageDelete,
 } from './primary.js';
 import {
@@ -50,8 +50,8 @@ import {
  * @param {object} p2pTransport  - Transport adapter (see interface above)
  */
 export function useChat(peerId, myId, p2pTransport) {
-  const [messages,         setMessages]         = useState([]);
-  const [loading,          setLoading]          = useState(true);
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [hasOlderMessages, setHasOlderMessages] = useState(false);
 
   // Tracks the next archive batch index to load on scroll-up.
@@ -90,7 +90,7 @@ export function useChat(peerId, myId, p2pTransport) {
 
     const unsubscribe = p2pTransport.onMessage(peerId, async (appwriteRow) => {
       const current = await readMessages(peerId);
-      const newRows  = deduplicateRows([appwriteRow], current);
+      const newRows = deduplicateRows([appwriteRow], current);
       if (newRows.length === 0) return; // already stored — skip
 
       const message = await loadInboundMessage(appwriteRow, myId);
@@ -108,12 +108,12 @@ export function useChat(peerId, myId, p2pTransport) {
   // ── CRUD: send ─────────────────────────────────────────────────────────────
   const sendMessage = useCallback(async (content) => {
     const message = {
-      id:        await generateId(),
-      senderId:  myId,
+      id: await generateId(),
+      senderId: myId,
       content,
-      dateSent:  Date.now(),
+      dateSent: Date.now(),
       direction: 'sent',
-      edited:    false,
+      edited: false,
     };
 
     // Persist before transmitting — crash-safe ordering
@@ -174,11 +174,11 @@ export function useChat(peerId, myId, p2pTransport) {
   // ── Bulk sync from Appwrite (on connect / backfill) ───────────────────────
   const syncFromAppwrite = useCallback(async (appwriteRows) => {
     const current = await readMessages(peerId);
-    const newRows  = deduplicateRows(appwriteRows, current);
+    const newRows = deduplicateRows(appwriteRows, current);
     if (newRows.length === 0) return [];
 
     const processed = await loadMessageBatch(newRows, myId, peerId);
-    const refreshed  = await readMessages(peerId); // re-read after all patches
+    const refreshed = await readMessages(peerId); // re-read after all patches
     setMessages(refreshed);
     return processed;
   }, [peerId, myId]);

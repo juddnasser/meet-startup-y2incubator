@@ -1,27 +1,50 @@
 import { FontAwesome5 } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Pressable,
-  StyleSheet,
   Text,
   View,
   Image,
 } from 'react-native';
+import { account } from '../backend/appwrite';
+import { isBypassActive } from '../backend/session';
 
-const NAV_ITEMS = [
-  { label: 'Home', href: '/' },
-  { label: 'Log In', href: '/login' },
+// Items always visible (logged-out and logged-in)
+const PUBLIC_NAV = [
   { label: 'Sign Up', href: '/signup' },
-  { label: 'Messages', href: '/messages' },
+  { label: 'Home', href: '/' },
+];
+
+// Items only shown when a session is active
+const AUTH_NAV = [
   { label: 'Profile', href: '/profile' },
+  { label: 'Messages', href: '/messages' },
 ];
 
 export default function Header({ mode = 0 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const isDark = mode === 0;
+
+  // Re-check session on every route change so nav updates
+  // immediately after login or logout.
+  useEffect(() => {
+    if (isBypassActive()) {
+      setIsLoggedIn(true);
+      return;
+    }
+    account.get()
+      .then(() => setIsLoggedIn(true))
+      .catch(() => setIsLoggedIn(false));
+  }, [pathname]);
+
+  const navItems = [
+    ...PUBLIC_NAV,
+    ...(isLoggedIn ? AUTH_NAV : []),
+  ];
 
   function goTo(path) {
     setMenuOpen(false);
@@ -63,7 +86,7 @@ export default function Header({ mode = 0 }) {
           }}
         >
           <Image
-            source={require('../assets/images/HidushLogo.png')} 
+            source={require('../assets/images/HidushLogo.png')}
             style={{ width: '100%', height: '100%' }}
             resizeMode="contain"
           />
@@ -93,7 +116,7 @@ export default function Header({ mode = 0 }) {
 
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}>
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = pathname === item.href;
 
             return (
@@ -119,8 +142,8 @@ export default function Header({ mode = 0 }) {
                     color: active
                       ? '#FC9E4F'
                       : isDark
-                      ? '#F4FAFF'
-                      : '#202C59',
+                        ? '#F4FAFF'
+                        : '#202C59',
                   }}
                 >
                   {item.label}
@@ -170,7 +193,7 @@ export default function Header({ mode = 0 }) {
               borderColor: '#3D8FB3',
             }}
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = pathname === item.href;
 
               return (
@@ -196,8 +219,8 @@ export default function Header({ mode = 0 }) {
                           ? '#FC9E4F'
                           : '#3D8FB3'
                         : isDark
-                        ? '#F4FAFF'
-                        : '#202C59',
+                          ? '#F4FAFF'
+                          : '#202C59',
                     }}
                   >
                     {item.label}

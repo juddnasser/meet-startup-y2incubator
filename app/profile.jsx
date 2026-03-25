@@ -12,13 +12,21 @@ import {
   View,
 } from 'react-native';
 import Header from './header';
-import { editUserInDB } from './backend/user';
+import { editUserInDB } from '../backend/user';
+import { clearBypass } from '../backend/session';
 
 export default function ProfilePage() {
   const mode = 0;
   const styles = mode === 0 ? dark : light;
 
- 
+  const [form, setForm] = useState({
+    id: '',
+    name: '',
+    age: '',
+    jobdesc: '',
+    role: '',
+    pfp: 0,
+  });
   const [saving, setSaving] = useState(false);
 
   function updateField(key, value) {
@@ -48,6 +56,7 @@ export default function ProfilePage() {
   }
 
   function handleSignOut() {
+    clearBypass();
     router.replace('/login');
   }
 

@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import Header from './header';
-import { SetupUserInDB, enterSession } from './backend/user';
+import { SetupUserInDB } from '../backend/user';
 
 export default function SignupPage() {
   const mode = 0;
@@ -76,23 +76,8 @@ export default function SignupPage() {
         throw new Error('Account creation failed');
       }
 
-      await enterSession({
-        email: form.email.trim(),
-        password: form.password,
-      });
-
-      router.replace({
-        pathname: '/home',
-        params: {
-          id: form.email.trim().toLowerCase(),
-          email: form.email.trim(),
-          name: form.fullName.trim(),
-          age: form.age.trim(),
-          description: form.description.trim(),
-          role: form.harediStatus,
-          pfp: '0',
-        },
-      });
+      // Account created — send the user to login to start their session.
+      router.replace('/login');
     } catch (error) {
       console.log('signup error', error);
       Alert.alert('Could not sign up', 'Please check your details and try again.');

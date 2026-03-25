@@ -8,94 +8,95 @@ import Header from './header';
 
 
 async function getReply(msg = "") {
-    const client = await Client.connect("MiniMaxAI/MiniMax-Text-01");
-    const result = await client.predict("/chat", {
-        message: msg,
-        max_tokens: 15000,
-        temperature: 0.7,
-        top_p: 0.9,
-    });
-    return result.data;
+  const client = await Client.connect("MiniMaxAI/MiniMax-Text-01");
+  const result = await client.predict("/chat", {
+    message: msg,
+    max_tokens: 15000,
+    temperature: 0.7,
+    top_p: 0.9,
+  });
+  return result.data;
 }
 
 export default function ChatbotPage() {
 
-    let mode = 0; // 0 = dark, 1 = light
-    let stylesChat = [stylesChatDark, stylesChatLight];
-    const styles = stylesChat[mode];
+  let mode = 0; // 0 = dark, 1 = light
+  let stylesChat = [stylesChatDark, stylesChatLight];
+  const styles = stylesChat[mode];
 
-    const [messages, setMessages] = useState([
-        { id: 1, from: 'bot', text: 'Hello 👋 How can I help you today?' },
+  const [messages, setMessages] = useState([
+    { id: 1, from: 'bot', text: 'Hello 👋 How can I help you today?' },
+  ]);
+  const [input, setInput] = useState('');
+
+  const sendMessage = async () => {
+    if (!input.trim()) return;
+
+    const userMsg = { id: Date.now(), from: 'user', text: input };
+    setMessages(prev => [...prev, userMsg]);
+    setInput('');
+
+    const raw = await getReply(userMsg.text);
+    // Gradio predict returns { data: [ value, ... ] } — extract the first element.
+    const reply = Array.isArray(raw) ? String(raw[0] ?? '') : String(raw ?? '');
+
+    setMessages(prev => [
+      ...prev,
+      { id: Date.now() + 1, from: 'bot', text: reply },
     ]);
-    const [input, setInput] = useState('');
+  };
 
-    const sendMessage = async () => {
-        if (!input.trim()) return;
+  return (
+    <View style={{ flex: 1 }}>
+      <ImageBackground
+        source={{
+          uri: mode === 0
+            ? 'https://static.vecteezy.com/system/resources/thumbnails/007/278/150/small_2x/dark-background-abstract-with-light-effect-vector.jpg'
+            : 'https://images.ctfassets.net/nnkxuzam4k38/5uWJWkeNbfKj1xCb0QYw4W/5f98c1cf50300f106e1027609733e4cb/white-triangle.jpg'
+        }}
+        style={styles.background}
+        resizeMode="cover"
+      >
+        <BlurView intensity={40} tint={mode === 0 ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+        <View style={styles.overlay} />
 
-        const userMsg = { id: Date.now(), from: 'user', text: input };
-        setMessages(prev => [...prev, userMsg]);
-        setInput('');
+        <Header mode={mode} />
 
-        // placeholder (replace with real call when ready)
-        const reply = getReply(userMsg.text)
+        {/* Chat */}
+        <View style={styles.chatWrapper}>
+          <ScrollView
+            contentContainerStyle={styles.messagesContainer}
+            showsVerticalScrollIndicator={false}
+          >
+            {messages.map(msg => (
+              <View
+                key={msg.id}
+                style={[
+                  styles.messageBubble,
+                  msg.from === 'user' ? styles.userBubble : styles.botBubble,
+                ]}
+              >
+                <Text style={styles.messageText}>{msg.text}</Text>
+              </View>
+            ))}
+          </ScrollView>
 
-        setMessages(prev => [
-            ...prev,
-            { id: Date.now() + 1, from: 'bot', text: reply },
-        ]);
-    };
-
-    return (
-        <View style={{ flex: 1 }}>
-            <ImageBackground
-                source={{
-                    uri: mode === 0
-                        ? 'https://static.vecteezy.com/system/resources/thumbnails/007/278/150/small_2x/dark-background-abstract-with-light-effect-vector.jpg'
-                        : 'https://images.ctfassets.net/nnkxuzam4k38/5uWJWkeNbfKj1xCb0QYw4W/5f98c1cf50300f106e1027609733e4cb/white-triangle.jpg'
-                }}
-                style={styles.background}
-                resizeMode="cover"
-            >
-                <BlurView intensity={40} tint={mode === 0 ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
-                <View style={styles.overlay} />
-
-                <Header mode={mode} />
-
-                {/* Chat */}
-                <View style={styles.chatWrapper}>
-                    <ScrollView
-                        contentContainerStyle={styles.messagesContainer}
-                        showsVerticalScrollIndicator={false}
-                    >
-                        {messages.map(msg => (
-                            <View
-                                key={msg.id}
-                                style={[
-                                    styles.messageBubble,
-                                    msg.from === 'user' ? styles.userBubble : styles.botBubble,
-                                ]}
-                            >
-                                <Text style={styles.messageText}>{msg.text}</Text>
-                            </View>
-                        ))}
-                    </ScrollView>
-
-                    <View style={styles.inputBar}>
-                        <TextInput
-                            value={input}
-                            onChangeText={setInput}
-                            placeholder="Type your message…"
-                            placeholderTextColor={mode === 0 ? '#94A3B8' : '#64748B'}
-                            style={styles.input}
-                        />
-                        <Pressable onPress={sendMessage} style={styles.sendButton}>
-                            <Text style={styles.sendText}>Send</Text>
-                        </Pressable>
-                    </View>
-                </View>
-            </ImageBackground>
+          <View style={styles.inputBar}>
+            <TextInput
+              value={input}
+              onChangeText={setInput}
+              placeholder="Type your message…"
+              placeholderTextColor={mode === 0 ? '#94A3B8' : '#64748B'}
+              style={styles.input}
+            />
+            <Pressable onPress={sendMessage} style={styles.sendButton}>
+              <Text style={styles.sendText}>Send</Text>
+            </Pressable>
+          </View>
         </View>
-    );
+      </ImageBackground>
+    </View>
+  );
 }
 
 

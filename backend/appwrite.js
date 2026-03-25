@@ -1,4 +1,4 @@
-import { Client, Account, Databases, TablesDB } from 'appwrite';
+import { Client, Account, TablesDB } from 'appwrite';
 
 const apiKey = process.env.DB_APIKEY;
 

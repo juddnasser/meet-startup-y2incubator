@@ -89,7 +89,7 @@ export default function MessagesPage() {
                 key={item.id}
                 onPress={function () {
                   router.push({
-                    pathname: 'backend/chats/[peerId]',
+                    pathname: 'chat/[peerId]',
                     params: {
                       peerId: item.id,
                       name: item.name,

@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import Header from './header';
-import { createPost } from './backend/feed';
+import { createPost } from '../backend/feed';
 
 export default function FeedPage() {
   const mode = 0;
